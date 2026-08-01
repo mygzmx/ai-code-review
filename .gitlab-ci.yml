@@ -1,0 +1,31 @@
+#image: node:23.7.0
+
+cache:
+  paths:
+    - node_modules/
+
+.macos_saas_runners:
+  tags:
+    - dz1-54
+  before_script:
+    - echo "started by ${GITLAB_USER_NAME} / @${GITLAB_USER_LOGIN}"
+
+stages:
+  - ai
+
+ai_review:
+  extends:
+    - .macos_saas_runners
+  stage: ai
+  variables:
+    GIT_DEPTH: 0
+  script:
+    - echo "AI CODE REVIEW"
+    - echo "Project directory:${CI_PROJECT_DIR}"
+    - node /root/builds/AiReview.js
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: on_success          # MR 时自动执行
+    - if: '$CI_COMMIT_BRANCH'
+      when: manual              # 个人分支手动执行
+      allow_failure: true       # 手动任务不点不阻塞 pipeline
